@@ -104,6 +104,45 @@
       current = unseen[0];
       seen.push(current.id);
       saveSeen(seen);
+const EMOJI_MAP = {
+  "kucing": "🐱",
+  "anjing": "🐶",
+  "bola": "⚽",
+  "susu": "🥛",
+  "buku": "📘",
+  "ikan": "🐟",
+  "burung": "🐦",
+  "rumah": "🏠",
+  "kereta": "🚗",
+  "bunga": "🌸",
+  "nasi": "🍚",
+  "pokok": "🌳",
+  "sudu": "🥄",
+  "baju": "👕",
+  "air": "💧",
+  "matahari": "☀️",
+  "cat": "🐱",
+  "dog": "🐶",
+  "ball": "⚽",
+  "milk": "🥛",
+  "book": "📘",
+  "fish": "🐟",
+  "bird": "🐦",
+  "house": "🏠",
+  "car": "🚗",
+  "flower": "🌸",
+  "rice": "🍚",
+  "tree": "🌳",
+  "spoon": "🥄",
+  "shirt": "👕",
+  "water": "💧",
+  "sun": "☀️"
+};
+
+function getEmoji(label) {
+  if (!label) return "";
+  return EMOJI_MAP[String(label).trim().toLowerCase()] || "";
+}
 
       document.getElementById("qid").textContent = current.id;
       document.getElementById("progress").textContent = `${seen.length} / ${pool.length} unik`;
@@ -115,7 +154,11 @@
       (current.options || []).forEach(opt => {
         const btn = document.createElement("button");
         btn.className = "opt";
-        btn.textContent = opt;
+        const emoji = getEmoji(opt);
+btn.innerHTML = emoji
+  ? `<span style="font-size:2.4rem;line-height:1;display:block;">${emoji}</span><span style="font-size:0.9rem;display:block;margin-top:4px;">${opt}</span>`
+  : opt;
+
         btn.onclick = () => {
           const ok = opt === current.answer;
           btn.classList.add(ok ? "ok" : "bad");
