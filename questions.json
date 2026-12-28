@@ -1,0 +1,166 @@
+import json
+import random
+
+AGES = ["2-3", "3-4", "5-6"]
+SUBJECTS = ["bm", "en", "mt", "sc"]
+PER_SET = 500
+
+BM_ITEMS = [
+    ("Kucing", "🐱", "mengiau", "haiwan peliharaan"),
+    ("Bola", "⚽", "bergolek", "mainan bulat"),
+    ("Susu", "🥛", "berwarna putih", "minuman berkhasiat"),
+    ("Buku", "📖", "ada halaman", "bahan bacaan"),
+    ("Ikan", "🐟", "berenang di air", "haiwan air"),
+    ("Burung", "🐦", "terbang di langit", "haiwan bersayap"),
+    ("Rumah", "🏠", "ada bumbung", "tempat tinggal"),
+    ("Kereta", "🚗", "ada empat roda", "kenderaan darat"),
+    ("Bunga", "🌸", "berbau harum", "tumbuhan hiasan"),
+    ("Nasi", "🍚", "makanan ruji", "makanan utama"),
+]
+
+EN_ITEMS = [
+    ("Cat", "🐱", "meows", "pet animal"),
+    ("Ball", "⚽", "rolls", "round toy"),
+    ("Milk", "🥛", "white drink", "healthy drink"),
+    ("Book", "📖", "has pages", "reading item"),
+    ("Fish", "🐟", "swims in water", "water animal"),
+    ("Bird", "🐦", "flies in sky", "winged animal"),
+    ("House", "🏠", "has a roof", "place to live"),
+    ("Car", "🚗", "has four wheels", "road vehicle"),
+    ("Flower", "🌸", "smells nice", "garden plant"),
+    ("Apple", "🍎", "crunchy fruit", "red fruit"),
+]
+
+SCI_ITEMS = [
+    ("Matahari", "☀️", "memberi cahaya siang", "pusat sistem suria"),
+    ("Bulan", "🌙", "kelihatan pada waktu malam", "mengelilingi bumi"),
+    ("Hujan", "🌧️", "turun dari awan", "membasahi bumi"),
+    ("Akar", "🌱", "menyerap air dalam tanah", "bahagian tumbuhan"),
+    ("Awan", "☁️", "terapung di langit", "titisan air halus"),
+    ("Bintang", "⭐", "berkelip di angkasa", "objek bercahaya"),
+    ("Api", "🔥", "menghasilkan haba", "perlu berhati-hati"),
+    ("Air", "💧", "tiada bentuk tetap", "keperluan hidup"),
+    ("Gunung", "⛰️", "daratan sangat tinggi", "bentuk muka bumi"),
+    ("Pelangi", "🌈", "muncul selepas hujan", "tujuh warna"),
+]
+
+def make_bm(age, idx, rng):
+    item = BM_ITEMS[idx % len(BM_ITEMS)]
+    name, emoji, action, desc = item
+    templates = {
+        "2-3": f"Tunjuk objek {name} ({emoji}) — latihan #{idx+1}.",
+        "3-4": f"Yang manakah {desc} berkaitan '{name}'? (Set {idx//10 + 1})",
+        "5-6": f"Perkataan '{name}' paling tepat merujuk kepada ciri: {action} (Ujian #{idx+1}).",
+    }
+    distractors = [x[0] for x in BM_ITEMS if x[0] != name]
+    opts = rng.sample(distractors, 3) + [name]
+    rng.shuffle(opts)
+    return {
+        "id": f"{age}_bm_{idx+1:04d}",
+        "age": age,
+        "subject": "bm",
+        "prompt": templates[age],
+        "options": opts,
+        "answer": name,
+    }
+
+def make_en(age, idx, rng):
+    item = EN_ITEMS[idx % len(EN_ITEMS)]
+    name, emoji, action, desc = item
+    templates = {
+        "2-3": f"Point to {name} ({emoji}) — practice #{idx+1}.",
+        "3-4": f"Which one is a {desc} for '{name}'? (Set {idx//10 + 1})",
+        "5-6": f"'{name}' best matches the clue: {action} (Quiz #{idx+1}).",
+    }
+    distractors = [x[0] for x in EN_ITEMS if x[0] != name]
+    opts = rng.sample(distractors, 3) + [name]
+    rng.shuffle(opts)
+    return {
+        "id": f"{age}_en_{idx+1:04d}",
+        "age": age,
+        "subject": "en",
+        "prompt": templates[age],
+        "options": opts,
+        "answer": name,
+    }
+
+def make_mt(age, idx, rng):
+    if age == "2-3":
+        a = (idx % 5) + 1
+        prompt = f"Kira jumlah objek: {'⭐' * a} (Latihan #{idx+1})"
+        ans = str(a)
+        pool = [str(x) for x in range(1, 7) if x != a]
+    elif age == "3-4":
+        a = (idx % 8) + 1
+        b = ((idx * 3) % 4) + 1
+        prompt = f"Berapakah {a} + {b}? (Set #{idx+1})"
+        ans = str(a + b)
+        pool = [str(x) for x in range(1, 15) if x != (a + b)]
+    else:
+        a = (idx % 15) + 5
+        b = (idx % 5) + 1
+        op = "+" if idx % 2 == 0 else "-"
+        ans_val = a + b if op == "+" else a - b
+        prompt = f"Kira: {a} {op} {b} = ? (Ujian #{idx+1})"
+        ans = str(ans_val)
+        pool = [str(x) for x in range(0, 25) if x != ans_val]
+    opts = rng.sample(pool, 3) + [ans]
+    rng.shuffle(opts)
+    return {
+        "id": f"{age}_mt_{idx+1:04d}",
+        "age": age,
+        "subject": "mt",
+        "prompt": prompt,
+        "options": opts,
+        "answer": ans,
+    }
+
+def make_sc(age, idx, rng):
+    item = SCI_ITEMS[idx % len(SCI_ITEMS)]
+    name, emoji, action, desc = item
+    templates = {
+        "2-3": f"Kenal pasti {name} {emoji} (Latihan #{idx+1}).",
+        "3-4": f"Apakah {desc} yang sesuai dengan {name}? (Set {idx//10 + 1})",
+        "5-6": f"Sains: Ciri utama '{name}' ialah {action} (Ujian #{idx+1}).",
+    }
+    distractors = [x[0] for x in SCI_ITEMS if x[0] != name]
+    opts = rng.sample(distractors, 3) + [name]
+    rng.shuffle(opts)
+    return {
+        "id": f"{age}_sc_{idx+1:04d}",
+        "age": age,
+        "subject": "sc",
+        "prompt": templates[age],
+        "options": opts,
+        "answer": name,
+    }
+
+def main():
+    rng = random.Random(20261228)
+    data = []
+    seen_prompts = set()
+
+    for age in AGES:
+        for subj in SUBJECTS:
+            for i in range(PER_SET):
+                if subj == "bm":
+                    q = make_bm(age, i, rng)
+                elif subj == "en":
+                    q = make_en(age, i, rng)
+                elif subj == "mt":
+                    q = make_mt(age, i, rng)
+                else:
+                    q = make_sc(age, i, rng)
+
+                key = (age, subj, q["prompt"])
+                assert key not in seen_prompts, f"Duplikasi dikesan: {key}"
+                seen_prompts.add(key)
+                data.append(q)
+
+    with open("questions.json", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+
+    print(f"Siap! Jumlah soalan dijana: {len(data)}")
+
+if __name__ == "__main__":
+    main()
