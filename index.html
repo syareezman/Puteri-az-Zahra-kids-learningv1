@@ -104,40 +104,54 @@
       current = unseen[0];
       seen.push(current.id);
       saveSeen(seen);
-const EMOJI_MAP = {
-  "kucing": "🐱",
-  "anjing": "🐶",
-  "bola": "⚽",
-  "susu": "🥛",
-  "buku": "📘",
-  "ikan": "🐟",
-  "burung": "🐦",
-  "rumah": "🏠",
-  "kereta": "🚗",
-  "bunga": "🌸",
-  "nasi": "🍚",
-  "pokok": "🌳",
-  "sudu": "🥄",
-  "baju": "👕",
-  "air": "💧",
-  "matahari": "☀️",
-  "cat": "🐱",
-  "dog": "🐶",
-  "ball": "⚽",
-  "milk": "🥛",
-  "book": "📘",
-  "fish": "🐟",
-  "bird": "🐦",
-  "house": "🏠",
-  "car": "🚗",
-  "flower": "🌸",
-  "rice": "🍚",
-  "tree": "🌳",
-  "spoon": "🥄",
-  "shirt": "👕",
-  "water": "💧",
-  "sun": "☀️"
+// Anggota badan & alam (tambah ke dalam EMOJI_MAP)
+const EXTRA_EMOJI_MAP = {
+  // Anggota badan
+  "kepala": "🗣️", "head": "🗣️",
+  "mata": "👁️", "eye": "👁️", "eyes": "👁️",
+  "telinga": "👂", "ear": "👂", "ears": "👂",
+  "hidung": "👃", "nose": "👃",
+  "mulut": "👄", "mouth": "👄",
+  "bibir": "👄", "lips": "👄",
+  "lidah": "👅", "tongue": "👅",
+  "gigi": "🦷", "tooth": "🦷", "teeth": "🦷",
+  "tangan": "✋", "hand": "✋", "hands": "✋",
+  "jari": "🖐️", "finger": "🖐️", "fingers": "🖐️",
+  "kaki": "🦶", "foot": "🦶", "feet": "🦶",
+  "lutut": "🦵", "knee": "🦵",
+  "lengan": "💪", "arm": "💪",
+  "jantung": "❤️", "heart": "❤️",
+  "otak": "🧠", "brain": "🧠",
+  "rambut": "💇", "hair": "💇",
+  "wajah": "🙂", "muka": "🙂", "face": "🙂",
+
+  // Alam sekitar & cuaca
+  "matahari": "☀️", "sun": "☀️",
+  "bulan": "🌙", "moon": "🌙",
+  "bintang": "⭐", "star": "⭐",
+  "awan": "☁️", "cloud": "☁️",
+  "hujan": "🌧️", "rain": "🌧️",
+  "pelangi": "🌈", "rainbow": "🌈",
+  "petir": "⚡", "kilat": "⚡", "lightning": "⚡",
+  "angin": "💨", "wind": "💨",
+  "api": "🔥", "fire": "🔥",
+  "air": "💧", "water": "💧",
+  "laut": "🌊", "sea": "🌊", "ocean": "🌊",
+  "sungai": "🏞️", "river": "🏞️",
+  "gunung": "⛰️", "mountain": "⛰️",
+  "bukit": " Hills" && "⛰️", "hill": "⛰️",
+  "hutan": "🌲", "forest": "🌲",
+  "pokok": "🌳", "tree": "🌳",
+  "daun": "🍃", "leaf": "🍃", "leaves": "🍃",
+  "bunga": "🌸", "flower": "🌸",
+  "batu": "🪨", "rock": "🪨", "stone": "🪨",
+  "pasir": "🏖️", "sand": "🏖️",
+  "pantai": "🏝️", "beach": "🏝️",
+  "tanah": "🟫", "soil": "🟫", "earth": "🌍",
+  "bumi": "🌍", "planet": "🌍",
+  "salji": "❄️", "snow": "❄️"
 };
+
 
 function getEmoji(label) {
   if (!label) return "";
