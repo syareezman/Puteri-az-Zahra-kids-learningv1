@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff9f1c" />
+  <title>Puteri az-Zahra Kids Learning</title>
+  <style>
+    :root {
+      --bg: #fff9ec;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --primary: #ff9f1c;
+      --danger: #e63946;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      background: #fff;
+      border-bottom: 2px solid #f3e8d2;
+    }
+    .topbar h1 { margin: 0; font-size: 1.15rem; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .badge {
+      background: #fff3c4;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .container { max-width: 680px; margin: 0 auto; padding: 18px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 2px solid #e5e7eb;
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    }
+    .card-meta { display: flex; justify-content: center; gap: 8px; }
+    .pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .pill.soft { background: #fef3c7; color: #92400e; }
+    .emoji { font-size: clamp(4.5rem, 16vw, 7rem); margin: 16px 0 8px; }
+    .word { margin: 0 0 12px; font-size: clamp(2rem, 7vw, 3rem); }
+    .syllables {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .syl-btn {
+      border: none;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 10px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    button { font-family: inherit; }
+    .btn-primary, .btn-secondary, .btn-outline, .btn-danger {
+      border: none;
+      border-radius: 16px;
+      padding: 12px 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: var(--ink); }
+    .btn-outline { background: transparent; border: 2px solid #d1d5db; padding: 6px 12px; font-size: 0.9rem; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .quiz-option {
+      background: #f9fafb;
+      border: 3px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quiz-option .q-emoji { display: block; font-size: 2.8rem; margin-bottom: 6px; }
+    .feedback { min-height: 28px; font-size: 1.2rem; font-weight: 700; margin-top: 14px; }
+    .modal { border: none; border-radius: 20px; padding: 22px; max-width: 360px; width: 92%; }
+    .modal input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1.1rem;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      margin: 10px 0 10px;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+    .toggle { display: flex; gap: 8px; align-items: flex-start; font-weight: 600; margin-bottom: 10px; }
+    .error { color: var(--danger); font-size: 0.9rem; font-weight: 600; margin: 0 0 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Puteri az-Zahra Kids</h1>
+    <div class="topbar-actions">
+      <span id="starsBadge" class="badge">⭐ 0</span>
+      <button id="parentBtn" class="btn-outline" type="button">Ibu Bapa</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div class="group" role="group" aria-label="Umur">
+        <button class="chip active" data-age="all" type="button">Semua</button>
+        <button class="chip" data-age="2-3" type="button">2–3 thn</button>
+        <button class="chip" data-age="3-4" type="button">3–4 thn</button>
+        <button class="chip" data-age="5-6" type="button">5–6 thn</button>
+      </div>
+      <div class="group" role="group" aria-label="Mod">
+        <button id="modeLearn" class="chip active" type="button">Kad Imbas</button>
+        <button id="modeQuiz" class="chip" type="button">Mini Kuiz</button>
+      </div>
+    </section>
+
+    <section id="learnView" class="card">
+      <div class="card-meta">
+        <span id="itemAge" class="pill">2–3 thn</span>
+        <span id="itemCategory" class="pill soft">Haiwan</span>
+      </div>
+      <div id="itemEmoji" class="emoji" aria-hidden="true">🐱</div>
+      <h2 id="itemWord" class="word">Kucing</h2>
+      <div id="itemSyllables" class="syllables"></div>
+      <div class="actions">
+        <button id="speakBtn" class="btn-primary" type="button">🔊 Dengar</button>
+        <button id="prevBtn" class="btn-secondary" type="button">◀ Sebelum</button>
+        <button id="nextBtn" class="btn-secondary" type="button">Seterusnya ▶</button>
+      </div>
+    </section>
+
+    <section id="quizView" class="card hidden">
+      <p class="quiz-prompt">Dengar dan pilih jawapan yang betul:</p>
+      <button id="quizAudioBtn" class="btn-primary" type="button">🔊 Mainkan Soalan</button>
+      <div id="quizOptions" class="quiz-grid"></div>
+      <p id="quizFeedback" class="feedback" aria-live="polite"></p>
+      <button id="nextQuizBtn" class="btn-secondary hidden" type="button">Soalan Seterusnya ▶</button>
+    </section>
+  </main>
+
+  <dialog id="parentDialog" class="modal">
+    <form method="dialog" id="parentForm">
+      <h3>Kunci Ibu Bapa</h3>
+      <p id="gateQuestion">Berapa 3 × 4?</p>
+      <input id="gateAnswer" type="number" inputmode="numeric" required placeholder="Jawapan" />
+      <p id="gateError" class="error hidden">Jawapan kurang tepat. Cuba lagi.</p>
+      <div class="modal-actions">
+        <button value="cancel" class="btn-secondary" type="submit">Batal</button>
+        <button id="gateSubmit" class="btn-primary" type="button">Buka</button>
+      </div>
+    </form>
+    <div id="parentPanel" class="hidden">
+      <h3>Tetapan Ibu Bapa</h3>
+      <label class="toggle">
+        <input id="autoSpeakToggle" type="checkbox" />
+        Auto-sebut untuk umur 2–3 tahun
+      </label>
+      <label class="toggle">
+        <input id="useMp3Toggle" type="checkbox" />
+        Cuba guna fail MP3 (<code>audio/id.mp3</code>) dahulu
+      </label>
+      <div class="modal-actions">
+        <button id="resetStarsBtn" class="btn-danger" type="button">Reset Bintang</button>
+        <button id="closeParentBtn" class="btn-secondary" type="button">Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const ITEMS = [
+      { id: "kucing", word: "Kucing", syllables: ["ku", "cing"], emoji: "🐱", age: "2-3", category: "Haiwan" },
+      { id: "bola", word: "Bola", syllables: ["bo", "la"], emoji: "⚽", age: "2-3", category: "Objek" },
+      { id: "ikan", word: "Ikan", syllables: ["i", "kan"], emoji: "🐟", age: "2-3", category: "Haiwan" },
+      { id: "buku", word: "Buku", syllables: ["bu", "ku"], emoji: "📘", age: "3-4", category: "Objek" },
+      { id: "gajah", word: "Gajah", syllables: ["ga", "jah"], emoji: "🐘", age: "3-4", category: "Haiwan" },
+      { id: "rumah", word: "Rumah", syllables: ["ru", "mah"], emoji: "🏠", age: "3-4", category: "Objek" },
+      { id: "matahari", word: "Matahari", syllables: ["ma", "ta", "ha", "ri"], emoji: "☀️", age: "5-6", category: "Alam" },
+      { id: "sekolah", word: "Sekolah", syllables: ["se", "ko", "lah"], emoji: "🏫", age: "5-6", category: "Tempat" },
+      { id: "rama-rama", word: "Rama-rama", syllables: ["ra", "ma", "ra", "ma"], emoji: "🦋", age: "5-6", category: "Haiwan" }
+    ];
+
+    const state = {
+      age: "all",
+      mode: "learn",
+      index: 0,
+      stars: Number(localStorage.getItem("paz_stars") || 0),
+      useMp3: localStorage.getItem("paz_use_mp3") === "true",
+      autoSpeak: localStorage.getItem("paz_auto_speak") !== "false",
+      quizTarget: null,
+      gateExpected: 12
+    };
+
+    const el = {
+      starsBadge: document.getElementById("starsBadge"),
+      itemAge: document.getElementById("itemAge"),
+      itemCategory: document.getElementById("itemCategory"),
+      itemEmoji: document.getElementById("itemEmoji"),
+      itemWord: document.getElementById("itemWord"),
+      itemSyllables: document.getElementById("itemSyllables"),
+      learnView: document.getElementById("learnView"),
+      quizView: document.getElementById("quizView"),
+      modeLearn: document.getElementById("modeLearn"),
+      modeQuiz: document.getElementById("modeQuiz"),
+      quizOptions: document.getElementById("quizOptions"),
+      quizFeedback: document.getElementById("quizFeedback"),
+      nextQuizBtn: document.getElementById("nextQuizBtn"),
+      parentDialog: document.getElementById("parentDialog"),
+      parentForm: document.getElementById("parentForm"),
+      parentPanel: document.getElementById("parentPanel"),
+      gateQuestion: document.getElementById("gateQuestion"),
+      gateAnswer: document.getElementById("gateAnswer"),
+      gateError: document.getElementById("gateError"),
+      useMp3Toggle: document.getElementById("useMp3Toggle"),
+      autoSpeakToggle: document.getElementById("autoSpeakToggle")
+    };
+
+    const filteredItems = () => state.age === "all" ? ITEMS : ITEMS.filter((i) => i.age === state.age);
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ms-MY";
+      u.rate = 0.88;
+      window.speechSynthesis.speak(u);
+    }
+
+    function playItemAudio(item) {
+      if (!state.useMp3) return speakText(item.word);
+      const audio = new Audio(`audio/${item.id}.mp3`);
+      audio.play().catch(() => speakText(item.word));
+    }
+
+    function addStar() {
+      state.stars += 1;
+      localStorage.setItem("paz_stars", String(state.stars));
+      el.starsBadge.textContent = `⭐ ${state.stars}`;
+    }
+
+    function renderLearn(shouldAutoSpeak = false) {
+      const list = filteredItems();
+      if (state.index >= list.length) state.index = 0;
+      const item = list[state.index];
+      el.itemAge.textContent = `${item.age} thn`;
+      el.itemCategory.textContent = item.category;
+      el.itemEmoji.textContent = item.emoji;
+      el.itemWord.textContent = item.word;
+      el.itemSyllables.innerHTML = "";
+      item.syllables.forEach((syl) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "syl-btn";
+        btn.textContent = syl;
+        btn.addEventListener("click", () => speakText(syl));
+        el.itemSyllables.appendChild(btn);
+      });
+      if (shouldAutoSpeak && state.autoSpeak && item.age === "2-3") playItemAudio(item);
+    }
+
+    function setupQuiz() {
+      const pool = filteredItems();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      state.quizTarget = target;
+      const distractors = ITEMS.filter((i) => i.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+      el.quizFeedback.textContent = "";
+      el.nextQuizBtn.classList.add("hidden");
+      el.quizOptions.innerHTML = "";
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-option";
+        btn.innerHTML = `<span class="q-emoji">${opt.emoji}</span>${opt.word}`;
+        btn.addEventListener("click", () => {
+          if (opt.id === target.id) {
+            el.quizFeedback.textContent = `Hebat! Itu ${target.word} 🎉`;
+            addStar();
+            el.nextQuizBtn.classList.remove("hidden");
+          } else {
+            el.quizFeedback.textContent = "Cuba lagi ya!";
+            speakText("Cuba lagi");
+          }
+        });
+        el.quizOptions.appendChild(btn);
+      });
+      playItemAudio(target);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      el.modeLearn.classList.toggle("active", mode === "learn");
+      el.modeQuiz.classList.toggle("active", mode === "quiz");
+      el.learnView.classList.toggle("hidden", mode !== "learn");
+      el.quizView.classList.toggle("hidden", mode !== "quiz");
+      if (mode === "quiz") setupQuiz();
+      else renderLearn(false);
+    }
+
+    document.querySelectorAll("[data-age]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-age]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.age = btn.dataset.age;
+        state.index = 0;
+        if (state.mode === "quiz") setupQuiz();
+        else renderLearn(true);
+      });
+    });
+
+    el.modeLearn.addEventListener("click", () => setMode("learn"));
+    el.modeQuiz.addEventListener("click", () => setMode("quiz"));
+    document.getElementById("speakBtn").addEventListener("click", () => playItemAudio(filteredItems()[state.index]));
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      const list = filteredItems();
+      state.index = (state.index - 1 + list.length) % list.length;
+      renderLearn(true);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const list = filteredItems();
+      state.index = (state.index + 1) % list.length;
+      renderLearn(true);
+      addStar();
+    });
+    document.getElementById("quizAudioBtn").addEventListener("click", () => state.quizTarget && playItemAudio(state.quizTarget));
+    el.nextQuizBtn.addEventListener("click", setupQuiz);
+
+    document.getElementById("parentBtn").addEventListener("click", () => {
+      const a = Math.floor(Math.random() * 4) + 2;
+      const b = Math.floor(Math.random() * 4) + 3;
+      state.gateExpected = a * b;
+      el.gateQuestion.textContent = `Berapa ${a} × ${b}?`;
+      el.gateAnswer.value = "";
+      el.gateError.classList.add("hidden");
+      el.parentForm.classList.remove("hidden");
+      el.parentPanel.classList.add("hidden");
+      el.parentDialog.showModal();
+    });
+
+    document.getElementById("gateSubmit").addEventListener("click", () => {
+      if (Number(el.gateAnswer.value) === state.gateExpected) {
+        el.parentForm.classList.add("hidden");
+        el.parentPanel.classList.remove("hidden");
+        el.useMp3Toggle.checked = state.useMp3;
+        el.autoSpeakToggle.checked = state.autoSpeak;
+      } else {
+        el.gateError.classList.remove("hidden");
+      }
+    });
+
+    el.useMp3Toggle.addEventListener("change", () => {
+      state.useMp3 = el.useMp3Toggle.checked;
+      localStorage.setItem("paz_use_mp3", String(state.useMp3));
+    });
+    el.autoSpeakToggle.addEventListener("change", () => {
+      state.autoSpeak = el.autoSpeakToggle.checked;
+      localStorage.setItem("paz_auto_speak", String(state.autoSpeak));
+    });
+    document.getElementById("resetStarsBtn").addEventListener("click", () => {
+      state.stars = 0;
+      localStorage.setItem("paz_stars", "0");
+      el.starsBadge.textContent = "⭐ 0";
+    });
+    document.getElementById("closeParentBtn").addEventListener("click", () => el.parentDialog.close());
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      const swCode = `const C="paz-v1";self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(["./"]))));self.addEventListener("fetch",e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+      const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
+      window.addEventListener("load", () => navigator.serviceWorker.register(swUrl).catch(() => {}));
+    }
+
+    el.starsBadge.textContent = `⭐ ${state.stars}`;
+    renderLearn(false);
+  </script>
+</body>
+</html>
