@@ -1,239 +1,316 @@
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ff9f1c" />
-  <title>Puteri az-Zahra Kids Learning</title>
-  <style>
-    :root { --bg:#fff9ec; --card:#fff; --ink:#1f2937; --muted:#6b7280; --primary:#ff9f1c; --ok:#10b981; --bad:#ef4444; --r:20px; }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--ink); padding:14px; display:flex; justify-content:center; }
-    .app { width:100%; max-width:540px; display:flex; flex-direction:column; gap:12px; }
-    .row { display:grid; gap:8px; }
-    .g3 { grid-template-columns:repeat(3,1fr); }
-    .g4 { grid-template-columns:repeat(4,1fr); }
-    .g2 { grid-template-columns:repeat(2,1fr); }
-    button { border:0; border-radius:14px; padding:11px 8px; font-weight:700; cursor:pointer; background:#fff; color:var(--ink); box-shadow:0 2px 6px rgba(0,0,0,.06); }
-    button.active { background:#fef3c7; outline:2px solid var(--primary); color:#92400e; }
-    .card { background:var(--card); border-radius:var(--r); padding:20px; box-shadow:0 10px 24px rgba(0,0,0,.08); }
-    .meta { display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); font-weight:700; }
-    .qtext { font-size:1.3rem; font-weight:800; margin:14px 0; line-height:1.35; }
-    .opt { padding:14px; font-size:1.05rem; text-align:left; border:2px solid #e5e7eb; background:#fafafa; }
-    .opt.ok { background:#d1fae5; border-color:var(--ok); color:#065f46; }
-    .opt.bad { background:#fee2e2; border-color:var(--bad); color:#991b1b; }
-    .primary { background:var(--primary); color:#111; }
-    .msg { min-height:26px; font-weight:700; margin-top:10px; }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h1 style="margin:0;font-size:1.2rem;color:#d97706;">🌟 Puteri az-Zahra</h1>
-      <button onclick="resetDeck()">🔄 Reset Set</button>
-    </div>
+const SCENES = [
+  {
+    tag: "BABAK 1 • 02:15 PAGI",
+    title: "Babak 1 — Hutan Berkabung",
+    hue: [24, 90, 120],
+    duration: 12000,
+    sub: "<strong>FIRMAN:</strong> Rasyid, kau dengar aku? Tiada isyarat langsung dari sektor utara.",
+    script: `EXT. HUTAN PINGGIR KAMPUNG - MALAM (02:15 PAGI)
 
-    <div class="row g3" id="ageBar"></div>
-    <div class="row g4" id="subjBar"></div>
+Kabus tebal menyelinap di celah tunggul kayu dan akar timbul. Bunyi cengkerik terhenti secara tiba-tiba, meninggalkan desiran angin yang seakan-akan bernafas di belakang telinga.
 
-    <div class="card">
-      <div class="meta">
-        <span id="qid">Memuatkan...</span>
-        <span id="progress">0 / 0</span>
-      </div>
-      <div class="qtext" id="qtext">Sedang membaca questions.json...</div>
-      <div class="row g2" id="opts"></div>
-      <div class="msg" id="msg"></div>
-      <div class="row g2" style="margin-top:12px;">
-        <button class="primary" onclick="speakQ()">🔊 Dengar</button>
-        <button onclick="nextQ()">Soalan Seterusnya ➡️</button>
-      </div>
-    </div>
-  </div>
+FIRMAN
+(berbisik, menekan PTT walkie-talkie)
+Rasyid, kau dengar aku? Tiada isyarat langsung dari sektor utara. Bateri repeater ni pun jatuh mendadak.
 
-  <script>
-    const AGES = ["2-3", "3-4", "5-6"];
-    const SUBJS = [
-      { id: "bm", label: "BM", lang: "ms-MY" },
-      { id: "en", label: "EN", lang: "en-US" },
-      { id: "mt", label: "Matematik", lang: "ms-MY" },
-      { id: "sc", label: "Sains", lang: "ms-MY" }
-    ];
+RADIO (V.O.)
+...jangan masuk terlalu jauh, Firman. Laporan forensik baru masuk—jangan sentuh batu tu—
 
-    const FALLBACK = [
-      { id: "2-3_bm_0001", age: "2-3", subject: "bm", prompt: "Mana satu kucing?", options: ["Kucing", "Bola", "Susu", "Buku"], answer: "Kucing" },
-      { id: "2-3_en_0001", age: "2-3", subject: "en", prompt: "Which one is a ball?", options: ["Ball", "Cat", "Milk", "Fish"], answer: "Ball" },
-      { id: "2-3_mt_0001", age: "2-3", subject: "mt", prompt: "Kira: ⭐⭐", options: ["2", "1", "3", "4"], answer: "2" },
-      { id: "2-3_sc_0001", age: "2-3", subject: "sc", prompt: "Apa yang memberi cahaya siang?", options: ["Matahari", "Bulan", "Akar", "Batu"], answer: "Matahari" }
-    ];
+IZARA
+(tidak menoleh, telefon menyala merah)
+Dia tak lari. Dia cuma tunggu siapa yang berani panggil nama dia.
 
-    let ALL_QUESTIONS = [];
-    let age = "2-3";
-    let subj = "bm";
-    let current = null;
+FIRMAN
+Izara? Macam mana kau boleh masuk zon sekatan ni?
 
-    function usedKey() { return `paz_seen_${age}_${subj}`; }
-    function getSeen() { return JSON.parse(localStorage.getItem(usedKey()) || "[]"); }
-    function saveSeen(arr) { localStorage.setItem(usedKey(), JSON.stringify(arr)); }
+IZARA
+Sebab koordinat yang kau hantar malam tadi... dah lama wujud dalam fail 2011.
 
-    function currentPool() {
-      return ALL_QUESTIONS.filter(q => q.age === age && q.subject === subj);
-    }
+Lampu suluh Firman berkelip ganas—tik, tik, gelap. Bayang hitam melintas di hadapan lensa.
 
-    function nextQ() {
-      const pool = currentPool();
-      const seen = getSeen();
+CUT TO BLACK.`
+  },
+  {
+    tag: "BABAK 2 • 10:10 PAGI",
+    title: "Babak 2 — Bilik Fail yang Ditutup",
+    hue: [45, 70, 50],
+    duration: 10500,
+    sub: "<strong>RASYID:</strong> Kes ni dah ditutup lima belas tahun lepas.",
+    script: `INT. BILIK ARKIB POLIS - SIANG (10:10 PAGI)
 
-      if (!pool.length) {
-        document.getElementById("qid").textContent = "KOSONG";
-        document.getElementById("progress").textContent = "0 / 0";
-        document.getElementById("qtext").textContent = "Tiada soalan untuk umur/subjek ini dalam questions.json.";
-        document.getElementById("opts").innerHTML = "";
-        return;
-      }
+RASYID meletakkan fail KES #09-AZ di atas meja logam.
 
-      const unseen = pool.filter(q => !seen.includes(q.id));
-      if (!unseen.length) {
-        document.getElementById("qid").textContent = "SELESAI";
-        document.getElementById("progress").textContent = `${pool.length} / ${pool.length}`;
-        document.getElementById("qtext").textContent = "Tahniah! Semua soalan unik dalam set ini sudah dijawab.";
-        document.getElementById("opts").innerHTML = "";
-        return;
-      }
+RASYID
+Kes ni dah ditutup lima belas tahun lepas. Tanah runtuh, kes selesai. Tak ada sebab buka semula kotak Pandora.
 
-      current = unseen[0];
-      seen.push(current.id);
-      saveSeen(seen);
-// Anggota badan & alam (tambah ke dalam EMOJI_MAP)
-const EXTRA_EMOJI_MAP = {
-  // Anggota badan
-  "kepala": "🗣️", "head": "🗣️",
-  "mata": "👁️", "eye": "👁️", "eyes": "👁️",
-  "telinga": "👂", "ear": "👂", "ears": "👂",
-  "hidung": "👃", "nose": "👃",
-  "mulut": "👄", "mouth": "👄",
-  "bibir": "👄", "lips": "👄",
-  "lidah": "👅", "tongue": "👅",
-  "gigi": "🦷", "tooth": "🦷", "teeth": "🦷",
-  "tangan": "✋", "hand": "✋", "hands": "✋",
-  "jari": "🖐️", "finger": "🖐️", "fingers": "🖐️",
-  "kaki": "🦶", "foot": "🦶", "feet": "🦶",
-  "lutut": "🦵", "knee": "🦵",
-  "lengan": "💪", "arm": "💪",
-  "jantung": "❤️", "heart": "❤️",
-  "otak": "🧠", "brain": "🧠",
-  "rambut": "💇", "hair": "💇",
-  "wajah": "🙂", "muka": "🙂", "face": "🙂",
+FIRMAN
+Tapi mangsa ketiga hilang dua minggu lepas—koordinat sama. Kali ni ada kesan tapak kaki di luar perimeter.
 
-  // Alam sekitar & cuaca
-  "matahari": "☀️", "sun": "☀️",
-  "bulan": "🌙", "moon": "🌙",
-  "bintang": "⭐", "star": "⭐",
-  "awan": "☁️", "cloud": "☁️",
-  "hujan": "🌧️", "rain": "🌧️",
-  "pelangi": "🌈", "rainbow": "🌈",
-  "petir": "⚡", "kilat": "⚡", "lightning": "⚡",
-  "angin": "💨", "wind": "💨",
-  "api": "🔥", "fire": "🔥",
-  "air": "💧", "water": "💧",
-  "laut": "🌊", "sea": "🌊", "ocean": "🌊",
-  "sungai": "🏞️", "river": "🏞️",
-  "gunung": "⛰️", "mountain": "⛰️",
-  "bukit": " Hills" && "⛰️", "hill": "⛰️",
-  "hutan": "🌲", "forest": "🌲",
-  "pokok": "🌳", "tree": "🌳",
-  "daun": "🍃", "leaf": "🍃", "leaves": "🍃",
-  "bunga": "🌸", "flower": "🌸",
-  "batu": "🪨", "rock": "🪨", "stone": "🪨",
-  "pasir": "🏖️", "sand": "🏖️",
-  "pantai": "🏝️", "beach": "🏝️",
-  "tanah": "🟫", "soil": "🟫", "earth": "🌍",
-  "bumi": "🌍", "planet": "🌍",
-  "salji": "❄️", "snow": "❄️"
-};
+IZARA
+Bukan hilang, Tuan. Semua CCTV sekitar simpang tu loop empat minit tepat jam 02:15 pagi. Disusun semula dari arkib lama.
 
+RASYID
+Jangan jadikan arkib ni tempat cari hantu. Ikut protokol—dan jangan bawa keluar salinan asal.
 
-function getEmoji(label) {
-  if (!label) return "";
-  return EMOJI_MAP[String(label).trim().toLowerCase()] || "";
-}
+FIRMAN
+Dia tak nak kita tengok halaman terakhir.`
+  },
+  {
+    tag: "BABAK 3 • 05:45 PETANG",
+    title: "Babak 3 — Rumah Kosong di Hujung Lorong",
+    hue: [120, 60, 40],
+    duration: 10000,
+    sub: "<strong>IZARA:</strong> Yang menjaga pintu tidak pernah meminta upah. Dia cuma minta satu nama.",
+    script: `INT. RUMAH PAPAN LAMA - PETANG (05:45 PETANG)
 
-      document.getElementById("qid").textContent = current.id;
-      document.getElementById("progress").textContent = `${seen.length} / ${pool.length} unik`;
-      document.getElementById("qtext").textContent = current.prompt;
-      document.getElementById("msg").textContent = "";
+Cahaya senja jingga menembusi celah papan. Bekas kemenyan sejuk dan surat berdakwat pudar di atas meja.
 
-      const box = document.getElementById("opts");
-      box.innerHTML = "";
-      (current.options || []).forEach(opt => {
-        const btn = document.createElement("button");
-        btn.className = "opt";
-        const emoji = getEmoji(opt);
-btn.innerHTML = emoji
-  ? `<span style="font-size:2.4rem;line-height:1;display:block;">${emoji}</span><span style="font-size:0.9rem;display:block;margin-top:4px;">${opt}</span>`
-  : opt;
+IZARA
+"Yang menjaga pintu tidak pernah meminta upah. Dia cuma minta satu nama." Ada kesan jelaga, bukan pen moden.
 
-        btn.onclick = () => {
-          const ok = opt === current.answer;
-          btn.classList.add(ok ? "ok" : "bad");
-          document.getElementById("msg").textContent = ok ? "🎉 Betul!" : `Cuba lagi! Jawapan: ${current.answer}`;
-        };
-        box.appendChild(btn);
-      });
-    }
+FIRMAN
+Rasyid cakap tak ada siapa masuk sejak 2011. Tapi lumpur depan pintu stor ni baru.
 
-    function speakQ() {
-      if (!current || !("speechSynthesis" in window)) return;
-      const meta = SUBJS.find(s => s.id === subj);
-      const u = new SpeechSynthesisUtterance(current.prompt);
-      u.lang = meta ? meta.lang : "ms-MY";
-      speechSynthesis.cancel();
-      speechSynthesis.speak(u);
-    }
+IZARA
+Firman... tengok luar. Di atas ambang pintu stor tu ada calar baru berbentuk separuh bulatan.
 
-    function resetDeck() {
-      localStorage.removeItem(usedKey());
-      nextQ();
-    }
+FIRMAN
+Kita periksa sekejap saja. Kalau ada pencerobohan, kita ada alasan tekan Rasyid.`
+  },
+  {
+    tag: "BABAK 4 • 11:20 MALAM",
+    title: "Babak 4 — Rakaman yang Tidak Seharusnya Wujud",
+    hue: [10, 80, 95],
+    duration: 10000,
+    sub: "<strong>RAKAMAN (V.O.):</strong> Bawa dia ke ruang bawah tanah. Jangan biarkan dia baca halaman terakhir.",
+    script: `INT. KERETA FIRMAN - MALAM (11:20 MALAM)
 
-    function renderBars() {
-      const ageBar = document.getElementById("ageBar");
-      ageBar.innerHTML = "";
-      AGES.forEach(a => {
-        const b = document.createElement("button");
-        b.textContent = `${a} tahun`;
-        b.className = a === age ? "active" : "";
-        b.onclick = () => { age = a; renderBars(); nextQ(); };
-        ageBar.appendChild(b);
-      });
+Hujan memukul cermin depan. Cahaya biru komputer riba menyinari FIRMAN dan IZARA.
 
-      const subjBar = document.getElementById("subjBar");
-      subjBar.innerHTML = "";
-      SUBJS.forEach(s => {
-        const b = document.createElement("button");
-        b.textContent = s.label;
-        b.className = s.id === subj ? "active" : "";
-        b.onclick = () => { subj = s.id; renderBars(); nextQ(); };
-        subjBar.appendChild(b);
-      });
-    }
+RAKAMAN (V.O.)
+Bawa dia ke ruang bawah tanah. Jangan biarkan dia baca halaman terakhir.
 
-    async function init() {
-      renderBars();
-      try {
-        const res = await fetch("./questions.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        ALL_QUESTIONS = Array.isArray(data) ? data : (data.questions || []);
-        if (!ALL_QUESTIONS.length) throw new Error("Empty JSON");
-      } catch (e) {
-        ALL_QUESTIONS = FALLBACK;
-        document.getElementById("msg").textContent = "Mod sandaran aktif (semak format questions.json jika perlu).";
-      }
-      nextQ();
-    }
+FIRMAN
+Deepfake? Ada orang cuba perangkap dia?
 
-    init();
-  </script>
-</body>
-</html>
+IZARA
+Timestamp asal 2011—sebelum teknologi tu wujud. Cuma checksum baru disentuh dua jam lepas.
+
+FIRMAN
+Siapa ada akses pelayan arkib lepas waktu pejabat?
+
+IZARA
+Ketua unit... dan akaun sandaran yang sepatutnya dah dibekukan.`
+  },
+  {
+    tag: "BABAK 5 • 12:50 TENGAH MALAM",
+    title: "Babak 5 — Konfrontasi di Balai",
+    hue: [65, 65, 85],
+    duration: 10000,
+    sub: "<strong>RASYID:</strong> Bila kau buka pintu ketiga, kau takkan boleh patah balik.",
+    script: `INT. KORIDOR BALAI POLIS - MALAM (12:50 TENGAH MALAM)
+
+Lampu kalimantang berdengung pucat. FIRMAN menghalang langkah INSPEKTOR RASYID.
+
+FIRMAN
+Kenapa nama saksi pertama dipadamkan dengan liquid paper fizikal, bukan redact digital?
+
+IZARA
+Log tunjuk fail dibuka guna kunci fizikal, Tuan. Audio 2011 tu ada suara yang sama dengan Tuan.
+
+RASYID
+Kau nak kebenaran? Pergi ke bangunan lama di simpang timur. Bila kau buka pintu ketiga, kau takkan boleh patah balik.
+
+FIRMAN
+Amaran atau arahan?
+
+RASYID
+Hakikat. Jangan salahkan aku kalau yang menjawab nanti bukan manusia.`
+  },
+  {
+    tag: "BABAK 6 • 01:40 PAGI",
+    title: "Babak 6 — Bilik Forensik Tertutup",
+    hue: [35, 110, 130],
+    duration: 14000,
+    sub: "<strong>IZARA:</strong> Ada kristal garam laut dan sisa kalsium yang sepadan dengan profil tulang mangsa 2011.",
+    script: `INT. MAKMAL FORENSIK LAMA - MALAM (01:40 PAGI)
+
+Lampu meja tunggal menyinari mikroskop digital. IZARA meneliti abu; FIRMAN menyemak log akses.
+
+FIRMAN
+Kau pasti bukan kebakaran biasa?
+
+IZARA
+Api biasa tinggalkan karbon rata. Ni ada kristal garam laut dan sisa kalsium sepadan dengan profil tulang 2011.
+
+FIRMAN
+Macam dakwat sumpah kat rumah papan tu.
+
+IZARA
+Lebih teruk—cuba dipadam dengan haba. Tengok bawah kotak bukti ni: kad akses pegawai dengan calar baru.
+
+FIRMAN
+Unit Khas Arkib... siri ni dah ditarik balik lima tahun lepas.
+
+Bip. Terminal menyala sendiri.
+
+FIRMAN
+Siapa sign out kotak bukti ni jam 11:04 malam tadi?
+
+IZARA
+ID Inspektor Rasyid. Status: Diaktifkan Semula.
+
+Lampu berkelip dua kali lalu padam. Di luar pintu kaca, bayangan tinggi memerhati.
+
+FIRMAN
+Kita tak boleh tunggu laporan rasmi. Simpang timur.`
+  },
+  {
+    tag: "BABAK 7 • 02:55 PAGI",
+    title: "Babak 7 — Simpang Pintu Ketiga",
+    hue: [18, 75, 110],
+    duration: 14000,
+    sub: "<strong>IZARA:</strong> Isyarat kecemasan tadi... dia tak hantar ke balai.",
+    script: `INT. TANGGA BANGUNAN LAMA - MALAM (02:55 PAGI)
+
+Dinding berlumut; titisan air jatuh berulang. Di hadapan mereka: tiga pintu besi berkarat. Pintu ketiga terbuka sedikit.
+
+IZARA
+GPS mati sejak lorong belakang. Walkie-talkie pun tak ada carrier.
+
+FIRMAN
+Tengok tu.
+
+IZARA
+Kalau Rasyid tahu kita kat sini, kenapa tak hantar sokongan?
+
+FIRMAN
+Sebab dia tak nak saksi lain nampak apa yang ada kat dalam.
+
+Bisikan bertindih dari celah pintu. Telefon Izara bergetar: PANGGILAN KELUAR — KE: RASYID (00:04).
+
+FIRMAN
+Kau tak tekan apa-apa pun.
+
+IZARA
+Isyarat kecemasan tadi tak hantar ke balai. Peta log tunjuk titik merah turun ke bawah tanah.
+
+FIRMAN
+Kalau patah balik pun kita takkan jumpa jalan keluar yang sama. Pegang belakang aku.`
+  },
+  {
+    tag: "BABAK 8–10 • 03:05–03:30 PAGI",
+    title: "Babak 8–10 — Rekod Dipadam, Retakan & Amaran Tangga",
+    hue: [95, 32, 32],
+    duration: 13500,
+    sub: "<strong>IZARA:</strong> Nama saksi 2011 dipindahkan ke baris Waris Aktif.",
+    script: `INT. BILIK REKOD / KORIDOR / PELANTAR TANGGA - MALAM (03:05–03:30 PAGI)
+
+(Jambatan siasatan & setback sebelum klimaks — reel arkib 8–23 yang terpadam.)
+
+IZARA
+Firman, kita dah tak ada masa. Nama saksi 2011 tu... bukan dipadam. Dia dipindahkan ke baris "Waris Aktif".
+
+FIRMAN
+Aku takkan tinggalkan bukti ni. Kalau kita keluar sekarang, Rasyid akan tutup kes ni buat kali kedua.
+
+IZARA
+Kau nak bongkar kebenaran sampai kita jadi tajuk berita esok?! Aku cuma nampak nama aku sendiri dalam cache fail tu tadi!
+
+Di hujung koridor, satu susuk berdiri tanpa bergerak—jaket tugas yang sama dengan Rasyid.
+
+FIRMAN
+Satu langkah lagi, kita tak boleh berpatah balik. Kau nak tunggu kat atas atau turun sama?
+
+IZARA
+Kalau aku tinggal kat atas, aku pun takkan selamat. Jom.`
+  },
+  {
+    tag: "BABAK 24 • 03:40 PAGI",
+    title: "Babak 24 — Ruang Bawah Tanah (Klimaks & Plot Twist)",
+    hue: [215, 45, 35],
+    duration: 16500,
+    sub: "<strong>RASYID:</strong> Aku yang jaga kandang dia supaya tak terlepas ke bandar.",
+    script: `INT. RUANG BAWAH TANAH BANGUNAN LAMA - MALAM (03:40 PAGI)
+
+Dewan simen lembap dengan bulatan ukiran lama dan lilin hampir padam. FIRMAN menyuluh buku catatan koyak; IZARA menggenggam telefon.
+
+IZARA
+Corak ni bukan ritual biasa.
+
+FIRMAN
+Sebab ni perjanjian dua hala. Tarikh bawah ni: 14 Oktober 2011—tarikh KES #09-AZ ditutup.
+
+CLANG. INSPEKTOR RASYID turun mengacukan pistol.
+
+RASYID
+Firman! Keluar sekarang! Bangunan ni dah nak runtuh!
+
+FIRMAN
+Kad akses yang buka kotak bukti jam 11 malam tadi... nama kau.
+
+RASYID
+Sistem arkib rosak bertahun. Kau percaya sangat pada budak pengarkib ni?
+
+Firman menyuluh lurus ke arah Rasyid—di dinding belakangnya, tiada bayang.
+
+IZARA
+Tuan... lampu suluh tu salah sudut ke? Kenapa tak ada bayang langsung?
+
+FIRMAN
+Kau bukan nak selamatkan kami. Kau nak pastikan fail tu tak keluar.
+
+RASYID
+(menurunkan pistol, senyuman nipis)
+Kau ingat aku kejar bayang tu lima belas tahun? Aku yang jaga kandang dia supaya tak terlepas ke bandar.
+
+FIRMAN
+Jadi semua mangsa yang hilang tu—termasuk saksi 2011—
+
+RASYID
+Ujian kesetiaan. Setiap kali ada yang bongkar, dia minta satu nama. Aku cuma pilih nama yang paling senang dilupakan.
+
+IZARA
+Tuan... nama Tuan ada dalam senarai saksi yang dah meninggal. Tahun 2011.
+
+RASYID
+Sebab masa perjanjian dimeterai, yang keluar dari bilik ni bukan lagi Rasyid. Dia cuma pinjam pangkat aku untuk tutup mulut orang.
+
+FIRMAN
+Habis tu, siapa yang panggil kami malam ni?!
+
+RASYID
+Kau sendiri yang buka fail tu, Firman. Kau yang bawa dia balik.
+
+Lampu suluh berkelip gelap; kokang pistol dan dentuman rendah bergema. Bila cahaya merah telefon menyala, Rasyid berdiri sejengkal di hadapan Firman—bayangan hitam tinggi membuka "sayap" di dinding.
+
+CUT TO BLACK.`
+  },
+  {
+    tag: "BABAK 25 • 05:55 PAGI",
+    title: "Babak 25 — Penutup, Epilog & Kredit",
+    hue: [10, 35, 72],
+    duration: 12000,
+    sub: "<strong>SUARA (V.O.):</strong> Satu kes dah tutup. Sekarang... siapa nak failkan yang seterusnya?",
+    script: `EXT. JALAN RAYA LAMA - SUBUH (05:55 PAGI)
+
+Lencana polis Rasyid berkilat di atas simen. IZARA duduk di penghadang besi sambil memeluk beg.
+
+IZARA
+Tak ada siapa yang keluar dari pintu tu... kecuali nama.
+
+Telefon Izara bergetar: FIRMAN.
+
+SUARA (V.O.)
+Satu kes dah tutup. Sekarang... siapa nak failkan yang seterusnya?
+
+Di cermin sisi kereta peronda, bayangan FIRMAN berdiri tegak di belakang Izara dengan lampu suluh merah.
+
+CUT TO BLACK.
+
+--- KREDIT PENUTUP ---
+AZAZIL: BAYANGAN YANG TERTINGGAL
+Watak: Firman • Izara • Inspektor Rasyid • Suara / Entiti
+ReKA Bunyi & Visual: Web Audio + Canvas 16:9`
+  }
+];
