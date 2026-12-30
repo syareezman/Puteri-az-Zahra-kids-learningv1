@@ -1,11 +1,193 @@
-const SCENES = [
-  {
-    tag: "BABAK 1 • 02:15 PAGI",
-    title: "Babak 1 — Hutan Berkabung",
-    hue: [24, 90, 120],
-    duration: 12000,
-    sub: "<strong>FIRMAN:</strong> Rasyid, kau dengar aku? Tiada isyarat langsung dari sektor utara.",
-    script: `EXT. HUTAN PINGGIR KAMPUNG - MALAM (02:15 PAGI)
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AZAZIL: Bayangan yang Tertinggal — Full Movie & Script</title>
+  <style>
+    :root {
+      --bg: #07080b;
+      --panel: #10141c;
+      --panel-2: #161b26;
+      --text: #eef2f7;
+      --muted: #9aa5b8;
+      --accent: #e0523c;
+      --border: #252c3b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap { width: 100%; max-width: 1040px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0; font-size: 1.2rem; letter-spacing: 0.06em; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud-top {
+      position: absolute;
+      inset: 12px 16px auto;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.8);
+      text-shadow: 0 1px 4px #000;
+      pointer-events: none;
+    }
+    .subtitle {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 16px;
+      text-align: center;
+      background: rgba(6, 8, 12, 0.82);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      backdrop-filter: blur(4px);
+    }
+    .subtitle strong { color: #ff9c8a; }
+
+    .controls {
+      margin-top: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid #323c50;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button.active { border-color: #ff9c8a; color: #ffd2c9; }
+
+    .timeline-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+    .time-lbl { font-size: 0.82rem; color: var(--muted); min-width: 110px; text-align: right; }
+
+    .tabs { margin-top: 14px; display: flex; gap: 8px; }
+    .panel {
+      margin-top: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h2 { margin: 0 0 8px; font-size: 1.02rem; color: #ff9c8a; }
+    pre.script-view {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.62;
+      color: var(--text);
+    }
+    .hidden { display: none; }
+    .status { font-size: 0.82rem; color: var(--muted); margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AZAZIL: BAYANGAN YANG TERTINGGAL</h1>
+      <div class="sub">Pemain Interaktif + Skrip Penuh 10 Entri (Satu Fail HTML)</div>
+    </header>
+
+    <div class="stage-box">
+      <canvas id="scene" width="1280" height="720"></canvas>
+      <div class="hud-top">
+        <span id="sceneTag">BABAK 1 • 02:15 PAGI</span>
+        <span id="recTag">● 10 ENTRI LENGKAP</span>
+      </div>
+      <div class="subtitle" id="subBox">Tekan <strong>Mainkan</strong> untuk mula.</div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="playBtn">Mainkan</button>
+      <button id="prevBtn">← Babak</button>
+      <button id="nextBtn">Babak →</button>
+      <button id="audioBtn">Audio: OFF</button>
+      <button id="ttsBtn">TTS: OFF</button>
+      <button id="copyBtn">Salin Skrip Penuh</button>
+      <button id="dlBtn">Muat Turun .txt</button>
+      <span class="status" id="progText">Babak 1 / 10</span>
+    </div>
+
+    <div class="timeline-row">
+      <span style="font-size:0.82rem;color:var(--muted);">Timeline</span>
+      <input type="range" id="scrubber" min="0" max="9" value="0" step="1" />
+      <span class="time-lbl" id="sceneShort">Babak 1</span>
+    </div>
+
+    <div class="tabs">
+      <button id="tabScene" class="active">Skrip Babak Semasa</button>
+      <button id="tabFull">Skrip Penuh</button>
+    </div>
+
+    <div class="panel" id="panelScene">
+      <h2 id="sceneTitle">Babak 1 — Hutan Berkabung</h2>
+      <pre class="script-view" id="sceneScript"></pre>
+    </div>
+
+    <div class="panel hidden" id="panelFull">
+      <h2>Skrip Lengkap — AZAZIL: Bayangan yang Tertinggal</h2>
+      <pre class="script-view" id="fullScript"></pre>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      {
+        tag: "BABAK 1 • 02:15 PAGI",
+        title: "Babak 1 — Hutan Berkabung",
+        hue: [24, 90, 120],
+        duration: 12000,
+        sub: "<strong>FIRMAN:</strong> Rasyid, kau dengar aku? Tiada isyarat langsung dari sektor utara.",
+        script: `EXT. HUTAN PINGGIR KAMPUNG - MALAM (02:15 PAGI)
 
 Kabus tebal menyelinap di celah tunggul kayu dan akar timbul. Bunyi cengkerik terhenti secara tiba-tiba, meninggalkan desiran angin yang seakan-akan bernafas di belakang telinga.
 
@@ -29,14 +211,14 @@ Sebab koordinat yang kau hantar malam tadi... dah lama wujud dalam fail 2011.
 Lampu suluh Firman berkelip ganas—tik, tik, gelap. Bayang hitam melintas di hadapan lensa.
 
 CUT TO BLACK.`
-  },
-  {
-    tag: "BABAK 2 • 10:10 PAGI",
-    title: "Babak 2 — Bilik Fail yang Ditutup",
-    hue: [45, 70, 50],
-    duration: 10500,
-    sub: "<strong>RASYID:</strong> Kes ni dah ditutup lima belas tahun lepas.",
-    script: `INT. BILIK ARKIB POLIS - SIANG (10:10 PAGI)
+      },
+      {
+        tag: "BABAK 2 • 10:10 PAGI",
+        title: "Babak 2 — Bilik Fail yang Ditutup",
+        hue: [45, 70, 50],
+        duration: 10500,
+        sub: "<strong>RASYID:</strong> Kes ni dah ditutup lima belas tahun lepas.",
+        script: `INT. BILIK ARKIB POLIS - SIANG (10:10 PAGI)
 
 RASYID meletakkan fail KES #09-AZ di atas meja logam.
 
@@ -54,14 +236,14 @@ Jangan jadikan arkib ni tempat cari hantu. Ikut protokol—dan jangan bawa kelua
 
 FIRMAN
 Dia tak nak kita tengok halaman terakhir.`
-  },
-  {
-    tag: "BABAK 3 • 05:45 PETANG",
-    title: "Babak 3 — Rumah Kosong di Hujung Lorong",
-    hue: [120, 60, 40],
-    duration: 10000,
-    sub: "<strong>IZARA:</strong> Yang menjaga pintu tidak pernah meminta upah. Dia cuma minta satu nama.",
-    script: `INT. RUMAH PAPAN LAMA - PETANG (05:45 PETANG)
+      },
+      {
+        tag: "BABAK 3 • 05:45 PETANG",
+        title: "Babak 3 — Rumah Kosong di Hujung Lorong",
+        hue: [120, 60, 40],
+        duration: 10000,
+        sub: "<strong>IZARA:</strong> Yang menjaga pintu tidak pernah meminta upah. Dia cuma minta satu nama.",
+        script: `INT. RUMAH PAPAN LAMA - PETANG (05:45 PETANG)
 
 Cahaya senja jingga menembusi celah papan. Bekas kemenyan sejuk dan surat berdakwat pudar di atas meja.
 
@@ -76,14 +258,14 @@ Firman... tengok luar. Di atas ambang pintu stor tu ada calar baru berbentuk sep
 
 FIRMAN
 Kita periksa sekejap saja. Kalau ada pencerobohan, kita ada alasan tekan Rasyid.`
-  },
-  {
-    tag: "BABAK 4 • 11:20 MALAM",
-    title: "Babak 4 — Rakaman yang Tidak Seharusnya Wujud",
-    hue: [10, 80, 95],
-    duration: 10000,
-    sub: "<strong>RAKAMAN (V.O.):</strong> Bawa dia ke ruang bawah tanah. Jangan biarkan dia baca halaman terakhir.",
-    script: `INT. KERETA FIRMAN - MALAM (11:20 MALAM)
+      },
+      {
+        tag: "BABAK 4 • 11:20 MALAM",
+        title: "Babak 4 — Rakaman yang Tidak Seharusnya Wujud",
+        hue: [10, 80, 95],
+        duration: 10000,
+        sub: "<strong>RAKAMAN (V.O.):</strong> Bawa dia ke ruang bawah tanah. Jangan biarkan dia baca halaman terakhir.",
+        script: `INT. KERETA FIRMAN - MALAM (11:20 MALAM)
 
 Hujan memukul cermin depan. Cahaya biru komputer riba menyinari FIRMAN dan IZARA.
 
@@ -101,14 +283,14 @@ Siapa ada akses pelayan arkib lepas waktu pejabat?
 
 IZARA
 Ketua unit... dan akaun sandaran yang sepatutnya dah dibekukan.`
-  },
-  {
-    tag: "BABAK 5 • 12:50 TENGAH MALAM",
-    title: "Babak 5 — Konfrontasi di Balai",
-    hue: [65, 65, 85],
-    duration: 10000,
-    sub: "<strong>RASYID:</strong> Bila kau buka pintu ketiga, kau takkan boleh patah balik.",
-    script: `INT. KORIDOR BALAI POLIS - MALAM (12:50 TENGAH MALAM)
+      },
+      {
+        tag: "BABAK 5 • 12:50 TENGAH MALAM",
+        title: "Babak 5 — Konfrontasi di Balai",
+        hue: [65, 65, 85],
+        duration: 10000,
+        sub: "<strong>RASYID:</strong> Bila kau buka pintu ketiga, kau takkan boleh patah balik.",
+        script: `INT. KORIDOR BALAI POLIS - MALAM (12:50 TENGAH MALAM)
 
 Lampu kalimantang berdengung pucat. FIRMAN menghalang langkah INSPEKTOR RASYID.
 
@@ -126,14 +308,14 @@ Amaran atau arahan?
 
 RASYID
 Hakikat. Jangan salahkan aku kalau yang menjawab nanti bukan manusia.`
-  },
-  {
-    tag: "BABAK 6 • 01:40 PAGI",
-    title: "Babak 6 — Bilik Forensik Tertutup",
-    hue: [35, 110, 130],
-    duration: 14000,
-    sub: "<strong>IZARA:</strong> Ada kristal garam laut dan sisa kalsium yang sepadan dengan profil tulang mangsa 2011.",
-    script: `INT. MAKMAL FORENSIK LAMA - MALAM (01:40 PAGI)
+      },
+      {
+        tag: "BABAK 6 • 01:40 PAGI",
+        title: "Babak 6 — Bilik Forensik Tertutup",
+        hue: [35, 110, 130],
+        duration: 14000,
+        sub: "<strong>IZARA:</strong> Ada kristal garam laut dan sisa kalsium yang sepadan dengan profil tulang mangsa 2011.",
+        script: `INT. MAKMAL FORENSIK LAMA - MALAM (01:40 PAGI)
 
 Lampu meja tunggal menyinari mikroskop digital. IZARA meneliti abu; FIRMAN menyemak log akses.
 
@@ -164,14 +346,14 @@ Lampu berkelip dua kali lalu padam. Di luar pintu kaca, bayangan tinggi memerhat
 
 FIRMAN
 Kita tak boleh tunggu laporan rasmi. Simpang timur.`
-  },
-  {
-    tag: "BABAK 7 • 02:55 PAGI",
-    title: "Babak 7 — Simpang Pintu Ketiga",
-    hue: [18, 75, 110],
-    duration: 14000,
-    sub: "<strong>IZARA:</strong> Isyarat kecemasan tadi... dia tak hantar ke balai.",
-    script: `INT. TANGGA BANGUNAN LAMA - MALAM (02:55 PAGI)
+      },
+      {
+        tag: "BABAK 7 • 02:55 PAGI",
+        title: "Babak 7 — Simpang Pintu Ketiga",
+        hue: [18, 75, 110],
+        duration: 14000,
+        sub: "<strong>IZARA:</strong> Isyarat kecemasan tadi... dia tak hantar ke balai.",
+        script: `INT. TANGGA BANGUNAN LAMA - MALAM (02:55 PAGI)
 
 Dinding berlumut; titisan air jatuh berulang. Di hadapan mereka: tiga pintu besi berkarat. Pintu ketiga terbuka sedikit.
 
@@ -197,14 +379,14 @@ Isyarat kecemasan tadi tak hantar ke balai. Peta log tunjuk titik merah turun ke
 
 FIRMAN
 Kalau patah balik pun kita takkan jumpa jalan keluar yang sama. Pegang belakang aku.`
-  },
-  {
-    tag: "BABAK 8–10 • 03:05–03:30 PAGI",
-    title: "Babak 8–10 — Rekod Dipadam, Retakan & Amaran Tangga",
-    hue: [95, 32, 32],
-    duration: 13500,
-    sub: "<strong>IZARA:</strong> Nama saksi 2011 dipindahkan ke baris Waris Aktif.",
-    script: `INT. BILIK REKOD / KORIDOR / PELANTAR TANGGA - MALAM (03:05–03:30 PAGI)
+      },
+      {
+        tag: "BABAK 8–10 • 03:05–03:30 PAGI",
+        title: "Babak 8–10 — Rekod Dipadam, Retakan & Amaran Tangga",
+        hue: [95, 32, 32],
+        duration: 13500,
+        sub: "<strong>IZARA:</strong> Nama saksi 2011 dipindahkan ke baris Waris Aktif.",
+        script: `INT. BILIK REKOD / KORIDOR / PELANTAR TANGGA - MALAM (03:05–03:30 PAGI)
 
 (Jambatan siasatan & setback sebelum klimaks — reel arkib 8–23 yang terpadam.)
 
@@ -224,14 +406,14 @@ Satu langkah lagi, kita tak boleh berpatah balik. Kau nak tunggu kat atas atau t
 
 IZARA
 Kalau aku tinggal kat atas, aku pun takkan selamat. Jom.`
-  },
-  {
-    tag: "BABAK 24 • 03:40 PAGI",
-    title: "Babak 24 — Ruang Bawah Tanah (Klimaks & Plot Twist)",
-    hue: [215, 45, 35],
-    duration: 16500,
-    sub: "<strong>RASYID:</strong> Aku yang jaga kandang dia supaya tak terlepas ke bandar.",
-    script: `INT. RUANG BAWAH TANAH BANGUNAN LAMA - MALAM (03:40 PAGI)
+      },
+      {
+        tag: "BABAK 24 • 03:40 PAGI",
+        title: "Babak 24 — Ruang Bawah Tanah (Klimaks & Plot Twist)",
+        hue: [215, 45, 35],
+        duration: 16500,
+        sub: "<strong>RASYID:</strong> Aku yang jaga kandang dia supaya tak terlepas ke bandar.",
+        script: `INT. RUANG BAWAH TANAH BANGUNAN LAMA - MALAM (03:40 PAGI)
 
 Dewan simen lembap dengan bulatan ukiran lama dan lilin hampir padam. FIRMAN menyuluh buku catatan koyak; IZARA menggenggam telefon.
 
@@ -285,14 +467,14 @@ Kau sendiri yang buka fail tu, Firman. Kau yang bawa dia balik.
 Lampu suluh berkelip gelap; kokang pistol dan dentuman rendah bergema. Bila cahaya merah telefon menyala, Rasyid berdiri sejengkal di hadapan Firman—bayangan hitam tinggi membuka "sayap" di dinding.
 
 CUT TO BLACK.`
-  },
-  {
-    tag: "BABAK 25 • 05:55 PAGI",
-    title: "Babak 25 — Penutup, Epilog & Kredit",
-    hue: [10, 35, 72],
-    duration: 12000,
-    sub: "<strong>SUARA (V.O.):</strong> Satu kes dah tutup. Sekarang... siapa nak failkan yang seterusnya?",
-    script: `EXT. JALAN RAYA LAMA - SUBUH (05:55 PAGI)
+      },
+      {
+        tag: "BABAK 25 • 05:55 PAGI",
+        title: "Babak 25 — Penutup, Epilog & Kredit",
+        hue: [10, 35, 72],
+        duration: 12000,
+        sub: "<strong>SUARA (V.O.):</strong> Satu kes dah tutup. Sekarang... siapa nak failkan yang seterusnya?",
+        script: `EXT. JALAN RAYA LAMA - SUBUH (05:55 PAGI)
 
 Lencana polis Rasyid berkilat di atas simen. IZARA duduk di penghadang besi sambil memeluk beg.
 
@@ -311,6 +493,191 @@ CUT TO BLACK.
 --- KREDIT PENUTUP ---
 AZAZIL: BAYANGAN YANG TERTINGGAL
 Watak: Firman • Izara • Inspektor Rasyid • Suara / Entiti
-ReKA Bunyi & Visual: Web Audio + Canvas 16:9`
-  }
-];
+Reka Bunyi & Visual: Web Audio + Canvas 16:9`
+      }
+    ];
+
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const subBox = document.getElementById("subBox");
+    const sceneTag = document.getElementById("sceneTag");
+    const sceneTitle = document.getElementById("sceneTitle");
+    const sceneScript = document.getElementById("sceneScript");
+    const fullScript = document.getElementById("fullScript");
+    const progText = document.getElementById("progText");
+    const scrubber = document.getElementById("scrubber");
+    const sceneShort = document.getElementById("sceneShort");
+    const playBtn = document.getElementById("playBtn");
+    const audioBtn = document.getElementById("audioBtn");
+    const ttsBtn = document.getElementById("ttsBtn");
+
+    scrubber.max = String(SCENES.length - 1);
+
+    let idx = 0, playing = false, elapsed = 0, lastTs = performance.now();
+    let audioCtx = null, droneGain = null, audioOn = false, ttsOn = false;
+
+    const fullText = SCENES.map(s => `${s.title} (${s.tag})\n${"=".repeat(42)}\n${s.script}`).join("\n\n\n");
+    fullScript.textContent = fullText;
+
+    function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      droneGain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.value = 44;
+      filter.type = "lowpass";
+      filter.frequency.value = 125;
+      droneGain.gain.value = 0.0001;
+      osc.connect(filter);
+      filter.connect(droneGain);
+      droneGain.connect(audioCtx.destination);
+      osc.start();
+    }
+
+    function toggleAudio() {
+      initAudio();
+      audioOn = !audioOn;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      droneGain.gain.setTargetAtTime(audioOn ? 0.05 : 0.0001, audioCtx.currentTime, 0.25);
+      audioBtn.textContent = audioOn ? "Audio: ON" : "Audio: OFF";
+    }
+
+    function speakScene(s) {
+      if (!ttsOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(s.script);
+      u.lang = "ms-MY";
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    }
+
+    function renderScene(speak = false) {
+      const s = SCENES[idx];
+      sceneTag.textContent = s.tag;
+      sceneTitle.textContent = s.title;
+      sceneScript.textContent = s.script;
+      subBox.innerHTML = s.sub;
+      progText.textContent = `Babak ${idx + 1} / ${SCENES.length}`;
+      sceneShort.textContent = `Babak ${idx + 1}`;
+      scrubber.value = String(idx);
+      if (speak) speakScene(s);
+    }
+
+    function draw(now) {
+      const dt = now - lastTs;
+      lastTs = now;
+      if (playing) {
+        elapsed += dt;
+        if (elapsed >= SCENES[idx].duration) {
+          elapsed = 0;
+          if (idx < SCENES.length - 1) {
+            idx++;
+            renderScene(true);
+          } else {
+            idx = 0;
+            playing = false;
+            playBtn.textContent = "Mainkan";
+            renderScene(false);
+          }
+        }
+      }
+
+      const s = SCENES[idx];
+      const t = now * 0.001;
+      const flicker = 0.85 + Math.sin(t * 17) * 0.12 * Math.cos(t * 6);
+      const grad = ctx.createRadialGradient(
+        canvas.width * (0.5 + Math.sin(t * 0.65) * 0.18),
+        canvas.height * 0.45,
+        36,
+        canvas.width * 0.5,
+        canvas.height * 0.5,
+        canvas.width * 0.76
+      );
+      grad.addColorStop(0, `rgba(${s.hue[0] * flicker}, ${s.hue[1] * flicker}, ${s.hue[2] * flicker}, 0.58)`);
+      grad.addColorStop(1, "#050609");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(0,0,0,0.68)";
+      for (let i = 0; i < 10; i++) {
+        const x = ((i * 145 + Math.sin(t * 0.3 + i) * 26) % (canvas.width + 120)) - 60;
+        const h = 170 + (i % 3) * 78;
+        ctx.fillRect(x, canvas.height - h, 40, h);
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.03)";
+      for (let y = 0; y < canvas.height; y += 4) ctx.fillRect(0, y, canvas.width, 1);
+
+      requestAnimationFrame(draw);
+    }
+
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "Jeda" : "Mainkan";
+      if (playing) {
+        if (!audioOn) toggleAudio();
+        speakScene(SCENES[idx]);
+      } else if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      idx = (idx - 1 + SCENES.length) % SCENES.length;
+      elapsed = 0;
+      renderScene(ttsOn);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      idx = (idx + 1) % SCENES.length;
+      elapsed = 0;
+      renderScene(ttsOn);
+    });
+    scrubber.addEventListener("input", () => {
+      idx = Number(scrubber.value);
+      elapsed = 0;
+      renderScene(ttsOn);
+    });
+    audioBtn.addEventListener("click", toggleAudio);
+    ttsBtn.addEventListener("click", () => {
+      ttsOn = !ttsOn;
+      ttsBtn.textContent = ttsOn ? "TTS: ON" : "TTS: OFF";
+      if (ttsOn) speakScene(SCENES[idx]);
+      else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(fullText);
+      alert("Skrip penuh telah disalin.");
+    });
+    document.getElementById("dlBtn").addEventListener("click", () => {
+      const blob = new Blob([fullText], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "azazil-skrip-penuh.txt";
+      a.click();
+    });
+
+    const tabScene = document.getElementById("tabScene");
+    const tabFull = document.getElementById("tabFull");
+    const panelScene = document.getElementById("panelScene");
+    const panelFull = document.getElementById("panelFull");
+    tabScene.addEventListener("click", () => {
+      panelScene.classList.remove("hidden");
+      panelFull.classList.add("hidden");
+      tabScene.classList.add("active");
+      tabFull.classList.remove("active");
+    });
+    tabFull.addEventListener("click", () => {
+      panelFull.classList.remove("hidden");
+      panelScene.classList.add("hidden");
+      tabFull.classList.add("active");
+      tabScene.classList.remove("active");
+    });
+
+    renderScene(false);
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
